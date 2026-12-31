@@ -347,7 +347,7 @@ def to_markdown(cfg):
     L.append("**正文（含话题，整段复制粘贴到抖音）**\n")
     L.append(f"```\n{pub['full']}\n```\n")
     if cfg["mode"] == "integrity":
-        L.append("> 合规提醒：单位落款仅在官方账号且经单位审核后添加；左下角「AI辅助生成画面」必须保留。")
+        L.append("> 合规提醒：单位落款仅在官方账号且经单位审核后添加；左下角「AI辅助生成画面」必须保留。\n")
     return "\n".join(L)
 
 
