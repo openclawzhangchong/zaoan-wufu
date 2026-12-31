@@ -1,0 +1,41 @@
+早安五福 · 内置免费背景音乐与音效清单
+====================================
+
+全部为真实录制的免费授权音频，非代码合成；均可用于视频号/抖音等社交媒体短视频，
+免费商用、无需署名。许可原文见下方链接。
+
+一、Mixkit 音效 / 音乐（Mixkit Free License）
+许可原文：
+  音效 https://mixkit.co/license/modal/sfxFree/
+  音乐 https://mixkit.co/license/modal/musicFree/
+允许：商业与非商业项目，可在任意网络/社交媒体平台下载、复制、修改、分发、公开播放。
+禁止：单独转售素材本身；音乐不得用于 CD/DVD、电子游戏、电视/广播、remix 或纯音乐曲目发行；
+      不得宣称自有或注册到权利管理组织。
+用于本技能 10 秒祝福视频的 BGM 完全在许可范围内。
+
+| 文件 | 原始名称 / 编号 | 来源 | 用途 |
+|---|---|---|---|
+| birds_trees_mixkit.mp3 | Little birds singing in the trees (SFX 17) | https://mixkit.co/free-sound-effects/morning | 8 秒林间小鸟清脆鸣叫，片头点题 |
+| birds_singing_mixkit.mp3 | Morning birds singing (SFX 2467)，取 5–35s | https://mixkit.co/free-sound-effects/bird/ | 清晨鸟鸣铺底 |
+| birds_garden_mixkit.mp3 | Morning sound in a garden (SFX 2464)，取 5–35s | https://mixkit.co/free-sound-effects/morning | 花园清晨环境音（备用） |
+| happy_spring_mixkit.mp3 | Happy Spring (Music 535) | https://mixkit.co/free-stock-music/instrument/flute/ | 春日轻快笛声，日常早安主曲 |
+| special_days_mixkit.mp3 | Special Days (Music 19) | https://mixkit.co/free-stock-music/instrument/flute/ | 柔和笛声，舒缓版 |
+| happy_cny_mixkit.mp3 | Happy Chinese New Year! (Music 1065) | https://mixkit.co/free-stock-music/world/ | 喜庆中国风，元旦/春节 |
+
+二、Wikimedia Commons / Freesound（CC0 1.0）
+许可原文：https://creativecommons.org/publicdomain/zero/1.0/
+允许：任意用途（含商用），无需署名。
+
+| 文件 | 原始名称 | 来源 | 用途 |
+|---|---|---|---|
+| dizi_sample_cc0.ogg | DiZi Chinese Flute Sample.ogg (作者 Gorgoroth6669) | https://commons.wikimedia.org/wiki/File:DiZi_Chinese_Flute_Sample.ogg | 17 秒中国竹笛真声独奏采样 |
+
+三、内置预设（scripts/make_audio.py）
+  morning       清晨鸟叫点题（前 2.6s）＋ Happy Spring 轻快春日笛声
+  morning_dizi  清晨鸟叫点题 ＋ 中国竹笛真声采样
+  gentle        清晨鸟鸣铺底 ＋ Special Days 柔和笛声
+  festive       清晨鸟叫点题 ＋ 喜庆中国风
+  birds_only    仅清晨鸟叫，不配乐
+
+默认仍为「仅 TTS、不配 BGM」；需要时用 --bgm <预设名> 或 --bgm <自备文件路径>。
+鸟叫档位压低、只在开头轻点，主音乐在人声段自动 ducking，保证朗读清楚。
