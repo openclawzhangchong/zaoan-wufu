@@ -59,7 +59,8 @@
 ```bash
 # 依赖
 python3.11 -m pip install --break-system-packages cnlunar edge-tts numpy pillow
-# 系统需有 ffmpeg（带 libopenh264）与中文字体（Noto Sans/Serif CJK SC）
+# 系统需有 ffmpeg（带 libopenh264）；中文字体已随仓库打包在 assets/fonts/，无需另装
+#   字体为 Noto Serif/Sans CJK SC Bold 简体中文子集，SIL OFL 1.1 免费商用，见 assets/fonts/OFL.txt
 
 # 放入技能目录
 cp -r zaoan-wufu ~/.codebuddy/skills/
@@ -120,8 +121,23 @@ zaoan-wufu/
     ├── redgold/            # 20 张红金底图 bg_01..20.jpg
     ├── qinglv/             # 4 套青绿五镜套图 set_01..04
     ├── cover_bg.jpg        # 封面兜底底图
+    ├── fonts/              # 打包字体（思源宋体/黑体 SC 粗体子集，SIL OFL 1.1）
+    │   ├── NotoSerifCJKsc-Bold.otf
+    │   ├── NotoSansCJKsc-Bold.otf
+    │   └── OFL.txt
     └── sample_preview.jpg  # 成片预览
 ```
+
+## 字体（已打包，免费商用）
+
+`assets/fonts/` 随仓库一起分发，换电脑安装后**无需再装系统字体**即可直接合成：
+
+| 文件 | 字体 | 用途 | 授权 |
+|---|---|---|---|
+| `NotoSerifCJKsc-Bold.otf` | 思源宋体 SC 粗体 | 顶部日期、大字主标题、祝福语 | SIL OFL 1.1 |
+| `NotoSansCJKsc-Bold.otf` | 思源黑体 SC 粗体 | 廉洁小字、署名等 | SIL OFL 1.1 |
+
+从 Noto CJK Bold 提取简体中文子集（GB2312 全部 6763 汉字＋仓库文案用字＋常用标点，约 7554 字符），两款合计 8.1 MB，避免整套 47 MB 字体导致仓库过大、推送失败。可免费商用并嵌入视频/图片，许可全文见 `assets/fonts/OFL.txt`。若字体文件缺失，脚本会自动回退到系统 Noto CJK。
 
 ## 定制
 

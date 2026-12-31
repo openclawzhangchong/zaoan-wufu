@@ -10,9 +10,16 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT_B = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
-FONT_SANS = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
-IDX = 2
+# 字体随仓库打包（assets/fonts，简体中文子集，SIL OFL 1.1），无系统字体也能跑；
+# 若字体文件缺失则回退到系统 Noto CJK。
+FONT_DIR = os.path.join(BASE, "assets", "fonts")
+FONT_B = os.path.join(FONT_DIR, "NotoSerifCJKsc-Bold.otf")
+FONT_SANS = os.path.join(FONT_DIR, "NotoSansCJKsc-Bold.otf")
+if not os.path.exists(FONT_B):
+    FONT_B = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
+if not os.path.exists(FONT_SANS):
+    FONT_SANS = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+IDX = 2 if FONT_B.endswith(".ttc") else 0
 GOLD = (244, 198, 70)
 RED = (201, 40, 44)
 WHITE = (255, 255, 255)
