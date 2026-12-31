@@ -13,6 +13,8 @@ with open(os.path.join(BASE, "data", "imagery.json"), encoding="utf-8") as f:
     DATA = json.load(f)
 with open(os.path.join(BASE, "data", "layout.json"), encoding="utf-8") as f:
     LAYOUT = json.load(f)
+with open(os.path.join(BASE, "data", "copywriting.json"), encoding="utf-8") as f:
+    COPY = json.load(f)
 
 SOLAR_FESTIVALS = {
     (1, 1): "元旦", (2, 14): "情人节", (3, 8): "妇女节", (3, 12): "植树节",
@@ -204,6 +206,79 @@ def build_tts_text(txt, facts, enabled):
     return f"{top1}。{top2}。{foot1}。{foot2}。"
 
 
+
+def season_of(month):
+    if month in (12, 1, 2):
+        return "winter"
+    if month in (3, 4, 5):
+        return "spring"
+    if month in (6, 7, 8):
+        return "summer"
+    return "autumn"
+
+
+def build_publish(facts, txt, greeting, mode):
+    """生成可直接复制的发布文案：标题 + 正文（含话题），面向 50–60 岁男性转发风格"""
+    y, m, dd = (int(x) for x in facts["date"].split("-"))
+    seed = dt.date.fromisoformat(facts["date"]).toordinal()
+    festival = facts["festivals"][0] if facts["festivals"] else ""
+    scene = ("year_end" if facts["is_year_end"] else "new_year" if facts["is_new_year"]
+             else "festival" if festival else "term" if facts["term"] else "daily")
+    ctx = {"y": y, "m": m, "d": dd, "ty": facts["target_year"], "zodiac": facts["target_zodiac"],
+           "greeting": greeting, "lunar": f"{facts['lunar_month']}{facts['lunar_day']}",
+           "festival": festival or "好日子", "term": facts["term"] or "",
+           "line2": txt["top2"].replace(" ", "").replace("迎接", "")}
+
+    def pick(pool, off=0):
+        return pool[(seed + off) % len(pool)].format(**ctx)
+
+    title = pick(COPY["titles"][scene])
+    if scene in COPY.get("scene_openers", {}):
+        opener = pick(COPY["scene_openers"][scene], 1)
+    else:
+        opener = pick(COPY["openers"], 1)
+
+    # 正文：2 段祝福（廉政模式必含「正气」段），全文 4 行左右，短而有力
+    if mode == "integrity":
+        groups = ["upright", ["family", "health"][seed % 2]]
+    else:
+        groups = [["health", "friends"][seed % 2], ["family", "blessing"][seed % 2]]
+    paras = [opener]
+    for i, g in enumerate(groups):
+        paras.append(pick(COPY["bodies"][g], i * 3 + 2))
+    if seed % 3 == 0:
+        paras.insert(2, pick(COPY["seasonal"][season_of(m)], 5))
+    paras.append(pick(COPY["ctas"], 3))
+    copy_text = "\n\n".join(paras)
+
+    # 话题：问候 + 场景 + 廉政/通用基础 + 热门
+    scene_tag = COPY["tags"]["greeting"].get(greeting, "#" + greeting)
+    tags = [scene_tag]
+    if facts["is_year_end"]:
+        tags.append(f"#{y}最后一天")
+        tags.append("#迎接" + str(facts["target_year"]))
+    elif facts["is_new_year"]:
+        tags.append(f"#{y}新年")
+        tags.append("#迎接" + str(facts["target_year"]))
+    if festival:
+        tags.append("#" + festival)
+    if facts["term"]:
+        tags.append("#" + facts["term"])
+    base = COPY["tags"]["base"] if mode == "integrity" else ["#正能量", "#每日祝福", "#平安顺遂"]
+    tags += base[:3]
+    hot = COPY["tags"]["hot"]
+    tags.append(hot[seed % len(hot)])
+    tags.append(hot[(seed + 3) % len(hot)])
+    seen, uniq = set(), []
+    for t in tags:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    tag_text = " ".join(uniq[:8])
+    return {"title": title, "copy": copy_text, "tags": tag_text,
+            "full": f"{copy_text}\n\n{tag_text}", "scene": scene}
+
+
 def build_config(args):
     d = dt.date.fromisoformat(args.date) if args.date else dt.date.today() + dt.timedelta(days=args.offset)
     facts = get_day_facts(d)
@@ -240,7 +315,7 @@ def build_config(args):
                   "voice": args.voice, "rate": args.rate,
                   "tts_start": args.tts_start, "bgm_duck": LAYOUT["bgm_duck"],
                   "bgm_path": args.bgm or ""},
-        "publish": {"title": txt["title"], "tags": txt["tags"]},
+        "publish": build_publish(facts, txt, greeting, mode),
         "output": {"filename": f"{greeting}_{d.isoformat()}_{txt['top2'].replace(' ', '')}.mp4"},
     }
     return cfg
@@ -265,7 +340,12 @@ def to_markdown(cfg):
     for i, s in enumerate(cfg["shots"], 1):
         L.append(f"**镜头 {i}｜{s['start']}–{s['end']}s｜{s['name']}（{s['meaning']}）**\n")
         L.append(f"```\n{s['prompt']}\n```\n")
-    L.append(f"## ④ 发布文案\n- 标题：{cfg['publish']['title']}\n- 话题：{cfg['publish']['tags']}\n")
+    pub = cfg["publish"]
+    L.append("## ④ 发布文案（可直接复制）\n")
+    L.append("**标题**\n")
+    L.append(f"```\n{pub['title']}\n```\n")
+    L.append("**正文（含话题，整段复制粘贴到抖音）**\n")
+    L.append(f"```\n{pub['full']}\n```\n")
     if cfg["mode"] == "integrity":
         L.append("> 合规提醒：单位落款仅在官方账号且经单位审核后添加；左下角「AI辅助生成画面」必须保留。")
     return "\n".join(L)
@@ -295,8 +375,11 @@ def main():
         json.dump(cfg, f, ensure_ascii=False, indent=2)
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(to_markdown(cfg))
+    copy_path = os.path.join(args.out_dir, "发布文案.txt")
+    with open(copy_path, "w", encoding="utf-8") as f:
+        f.write(f"【标题】\n{cfg['publish']['title']}\n\n【正文（含话题）】\n{cfg['publish']['full']}\n")
     print(to_markdown(cfg))
-    print(f"\n[配置] {cfg_path}\n[提示词] {md_path}", file=sys.stderr)
+    print(f"\n[配置] {cfg_path}\n[提示词] {md_path}\n[文案] {copy_path}", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@
   - 底部两行：祝福语 ＋ 廉政一句（小字）
   - 左下角：合规标注「AI辅助生成画面」；右下角：小字「智策Ai廉政系」
 - **声音**：默认**只放 TTS 朗读（顶部日期主题＋底部祝福语，成熟男声云扬），不配背景音乐、不加合成音效**；如自备音乐，用 `--bgm <文件路径>` 混入，自动淡入淡出并在人声段压低
+- **发布文案**：每天同时输出 `发布文案.txt`（标题＋正文＋话题，纯文本可直接粘贴抖音），面向 50–60 岁男性转发风格
 - **模式**：默认「廉政模式」（青莲、翠竹、苍松、明月清风等清正意象），可用 `--mode general` 切通用吉祥模式
 
 ## 成本
@@ -40,7 +41,7 @@ cp -r zaoan-wufu ~/.codebuddy/skills/
 SK=/root/.codebuddy/skills/zaoan-wufu
 RUN=/workspace/zaoan_wufu_run
 
-# 1. 生成当日配置与 5 条出图提示词（自动算农历 / 干支 / 节气 / 节日 / 生肖 / 问候语）
+# 1. 生成当日配置、5 条出图提示词与发布文案（自动算农历 / 干支 / 节气 / 节日 / 生肖 / 问候语）
 python3.11 $SK/scripts/generate.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
 
 # 2. 读 $RUN/config.json 的 shots[i].prompt，按顺序出 5 张 9:16 图 → shot_1.png ... shot_5.png
@@ -75,7 +76,8 @@ zaoan-wufu/
 ├── SKILL.md                # 技能说明（Agent 读取）
 ├── data/
 │   ├── imagery.json        # 风格锚、负面词、通用/廉政意象库、十二生肖萌宠
-│   └── layout.json         # 画幅、镜头节奏、转场点、字号坐标
+│   ├── layout.json         # 画幅、镜头节奏、转场点、字号坐标
+│   └── copywriting.json    # 发布文案模板库（标题/开场/正文/转发引导/话题）
 ├── scripts/
 │   ├── generate.py         # 日期 → config.json + 提示词包.md
 │   ├── make_audio.py       # 默认仅 TTS；可选混入自备 BGM 并 ducking
