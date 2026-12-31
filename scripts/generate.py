@@ -377,7 +377,7 @@ def to_markdown(cfg):
          f"- 廉政一句：{t['integrity_line']}" if t["integrity_line"] else "- 廉政一句：无",
          f"- 左下角：{t['mark']}" + (f" ｜ 右下角：{t['brand']}" if t.get("brand") else ""),
          f"- TTS 朗读：{cfg['audio']['tts_text'] or '关闭'}",
-         f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS，BGM 由用户自备）'}",
+         f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS；需要时用 --bgm morning / morning_dizi / gentle / festive）'}",
          f"- 本地备用素材（默认直接复用，0 积分）：红金底图「{cfg['assets']['redgold_name']}」、封面底图「{cfg['assets']['cover_name']}」、青绿套图「{cfg['assets']['qinglv_name']}」\n",
          "## ③ 5 条出图提示词（仅想换新画面时才调用 ImageGen；默认直接用本地套图，0 积分）\n"]
     for i, s in enumerate(cfg["shots"], 1):
@@ -406,7 +406,8 @@ def main():
     p.add_argument("--voice", default="zh-CN-YunyangNeural", help="edge-tts 中文音色（默认云扬：成熟稳重男声）")
     p.add_argument("--rate", default="+16%", help="TTS 语速（默认 +16%，确保顶部+底部全文在 10 秒内读完）")
     p.add_argument("--tts-start", type=float, default=0.4, help="TTS 起始秒数")
-    p.add_argument("--bgm", help="可选：用户自备背景音乐文件路径，默认不配背景音乐")
+    p.add_argument("--bgm", help="可选：内置免费预设 morning/morning_dizi/gentle/festive/birds_only，"
+                                 "或自备音乐文件路径；默认不配背景音乐")
     p.add_argument("--brand", default="智策Ai廉政系", help="右下角小字署名，传空字符串可关闭")
     p.add_argument("--out-dir", default="/workspace/zaoan_wufu_run", help="运行目录")
     args = p.parse_args()

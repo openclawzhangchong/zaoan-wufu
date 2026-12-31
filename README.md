@@ -13,7 +13,7 @@
   - 右上角：小太阳 / 弯月 ＋ 问候语（早安 / 中午好 / 下午好 / 晚上好）＋ 竖排「快乐」
   - 底部两行：祝福语 ＋ 廉政一句（小字）
   - 左下角：合规标注「AI辅助生成画面」；右下角：小字「智策Ai廉政系」
-- **声音**：默认**只放 TTS 朗读（顶部日期主题＋底部祝福语，成熟男声云扬），不配背景音乐、不加合成音效**；如自备音乐，用 `--bgm <文件路径>` 混入，自动淡入淡出并在人声段压低
+- **声音**：默认**只放 TTS 朗读（顶部日期主题＋底部祝福语，成熟男声云扬），不配背景音乐、不加合成音效**；仓库已内置免费授权的清晨鸟叫与轻快笛声，发早安时用 `--bgm morning` 即可一键加分，也支持自备音乐 `--bgm <文件路径>`
 - **发布文案**：每天同时输出 `发布文案.txt`（衡水体：「今天是XX好运日！＋短祝福排比＋约15个话题＋落款」，直接可粘贴视频号/抖音），面向 50–60 岁男性转发；廉洁只留 2 个话题在末尾、画面小字
 - **模式**：默认「廉政模式」（青莲、翠竹、苍松、明月清风等清正意象），可用 `--mode general` 切通用吉祥模式
 
@@ -27,6 +27,26 @@
 | 青绿五镜套图 | 4 套 × 5 张 | `assets/qinglv/set_01..04/` | 青绿五镜版，每套同风格锚、色调一致，含生肖萌宠收尾 |
 
 索引见 `assets/library.json`。只有想换新画风时才按 `config` 里的提示词调 ImageGen，并把新图传给 `--image` / `--images-dir`。要扩充素材：把 1080×1920 JPEG 放入对应目录，在 `library.json` 追加一条记录即可。
+
+## 免费背景音乐（可选，已打包）
+
+`assets/audio/` 内置 **7 段真实录制的免费授权音频**（3 段清晨鸟叫＋3 首轻快笛声/中国风音乐＋1 段中国竹笛真声采样），来自 Mixkit Free License 与 Wikimedia Commons CC0，**免费商用、免署名**，用于视频号/抖音完全合规；逐条来源与许可见 `assets/audio/LICENSE.txt`。
+
+| 预设 | 组合 | 适用 |
+|---|---|---|
+| `morning` | 林间小鸟清脆鸣叫（前 2.6 秒）＋ Happy Spring 春日轻快笛声 | **日常早安首选** |
+| `morning_dizi` | 鸟叫点题 ＋ 中国竹笛真声独奏采样 | 想要更明显的「笛声」 |
+| `gentle` | 清晨鸟鸣 ＋ Special Days 柔和笛声 | 舒缓版、中午好 |
+| `festive` | 鸟叫点题 ＋ 喜庆中国风 | 元旦 / 春节 |
+| `birds_only` | 仅清晨鸟叫，不配乐 | 只想点缀鸟叫 |
+
+```bash
+# 默认仍仅 TTS；需要配乐时给 --bgm 预设名
+python3.11 $SK/scripts/make_audio.py --config $RUN/config.json --tts $RUN/tts.mp3 \
+  --bgm morning --out $RUN/audio.wav
+```
+
+鸟叫只在片头轻点、不参与人声压低；主音乐在云扬男声朗读段自动 ducking 至 30%，保证祝福语清楚。也支持 `--bgm <自备文件路径>` 或逗号分隔多轨，不使用任何代码合成音效。
 
 ## 每日封面（自动生成）
 
@@ -68,35 +88,38 @@ cp -r zaoan-wufu ~/.codebuddy/skills/
 
 ## 使用（Agent 按此执行）
 
+**每次固定出三版**：画面、文案、封面共用，仅音轨不同——
+
+| 版本 | 音轨 | 文件后缀 |
+|---|---|---|
+| 1 | 仅 TTS 配音（无背景音乐） | `_1_仅TTS.mp4` |
+| 2 | TTS ＋ 清晨鸟叫 | `_2_TTS加鸟叫.mp4` |
+| 3 | TTS ＋ 清晨鸟叫 ＋ 轻快晨曲（默认 `morning`：鸟叫＋春日笛声） | `_3_TTS鸟叫加晨曲.mp4` |
+
+一键命令（默认红金大字版，0 积分、0 出图）：
+
 ```bash
 SK=/root/.codebuddy/skills/zaoan-wufu
 RUN=/workspace/zaoan_wufu_run
 
-# 1. 生成当日配置、5 条出图提示词与发布文案（自动算农历 / 干支 / 节气 / 节日 / 生肖 / 问候语）
-python3.11 $SK/scripts/generate.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
-
-# 2. 读 $RUN/config.json 的 shots[i].prompt，按顺序出 5 张 9:16 图 → shot_1.png ... shot_5.png
-#    第 1 张不带参考图；第 2–5 张用 shot_1.png 作参考图，保证风格统一
-
-# 3. 合成底部祝福语 TTS（config.audio.tts_text / voice / rate）
-# 4. 配乐＋转场音效＋TTS ducking 混音
-python3.11 $SK/scripts/make_audio.py --config $RUN/config.json --tts $RUN/tts.mp3 --out $RUN/audio.wav
-
-# 5. 合成 10 秒成片
-python3.11 $SK/scripts/compose.py --config $RUN/config.json --images-dir $RUN --audio $RUN/audio.wav --out out.mp4
+python3.11 $SK/scripts/render_all.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
+# 可选：--skin qinglv|both、--bgm morning_dizi|gentle|festive、--also-1x1、--mode general、--offset 1
 ```
+
+`render_all.py` 内部按顺序跑 `generate.py` → `edge-tts` → 三次 `make_audio.py` → 三次合成 → `make_cover.py`，同时生成 `config.json`、`提示词包.md`、`发布文案.txt` 与三张封面。仅当用户要求换新画面时才按 `提示词包.md` 调 ImageGen 出图。
 
 ### 常用参数
 
 | 脚本 | 参数 | 说明 |
 |---|---|---|
+| `render_all.py` | `--date` `--greeting` `--mode` `--skin` `--bgm` `--also-1x1` `--out-dir` | **一键出三版视频＋封面＋发布文案（日常首选）**，其余参数透传 `generate.py` |
 | `generate.py` | `--date` / `--offset` | 指定日期或相对今天的天数 |
 | | `--mode integrity\|general` | 廉政模式（默认）/ 通用模式 |
 | | `--greeting auto\|早安\|中午好\|下午好\|晚上好` | 问候语，默认按时间自动选 |
 | | `--integrity-line "…"` | 自定义廉政一句 |
 | | `--no-tts` / `--voice` / `--rate` / `--tts-start` | 语音朗读开关、音色、语速、起始时间 |
 | | `--signature "…"` | 可选单位落款（需已获授权） |
-| | `--bgm <路径>` | 可选：混入自备背景音乐，默认不配 |
+| | `--bgm <预设名或路径>` | 可选：`morning/morning_dizi/gentle/festive/birds_only` 或自备音乐路径，默认不配 |
 | | `--brand "…"` | 右下角小字，默认「智策Ai廉政系」，传空串关闭 |
 | `make_audio.py` | `--tts` `--bgm` `--out` | 默认仅 TTS；给 `--bgm` 才混音并 ducking |
 
@@ -110,6 +133,7 @@ zaoan-wufu/
 │   ├── layout.json         # 画幅、镜头节奏、转场点、字号坐标
 │   └── copywriting.json    # 发布文案模板库（标题/开场/正文/转发引导/话题）
 ├── scripts/
+│   ├── render_all.py       # 一键出三版视频（仅TTS / +鸟叫 / +鸟叫晨曲）＋封面＋发布文案
 │   ├── generate.py         # 日期 → config.json + 提示词包.md + 发布文案.txt
 │   ├── make_audio.py       # 默认仅 TTS；可选混入自备 BGM 并 ducking
 │   ├── compose.py          # 青绿五镜版：本地套图 ＋ 动效 ＋ 文字层 → MP4
@@ -125,6 +149,7 @@ zaoan-wufu/
     │   ├── NotoSerifCJKsc-Bold.otf
     │   ├── NotoSansCJKsc-Bold.otf
     │   └── OFL.txt
+    ├── audio/              # 免费授权鸟叫与笛声/国风音乐（Mixkit / CC0），许可见 LICENSE.txt
     └── sample_preview.jpg  # 成片预览
 ```
 
