@@ -88,6 +88,16 @@ zaoan-wufu/
 - 改廉政一句候选池、节日文案：`scripts/generate.py` 顶部 `INTEGRITY_LINES` / `FESTIVAL_INTEGRITY` / `FESTIVAL_LINE2`
 - 改配乐：`scripts/make_audio.py` 的 `melody` 与合成参数
 
+## 发布
+
+本仓库对应 GitHub 账号 `openclawzhangchong`。改完技能后一键同步：
+
+```bash
+bash scripts/push_github.sh "<GitHub 令牌>" "chore: 更新说明"
+```
+
+令牌只用于本次命令，不会写入仓库或 git remote。
+
 ## 注意
 
 - **文字绝不由 AI 生成**，一律本地叠加，保证每天版式稳定、不出错字。

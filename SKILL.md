@@ -94,10 +94,23 @@ zaoan-wufu/
 ├── scripts/
 │   ├── generate.py         # 日期 → config.json + 提示词包.md
 │   ├── make_audio.py       # BGM＋转场音效＋TTS ducking 混音
-│   └── compose.py          # 5 图＋动效＋文字层 → MP4
+│   ├── compose.py          # 5 图＋动效＋文字层 → MP4
+│   └── push_github.sh      # 一键同步推送到 GitHub（账号 openclawzhangchong）
 └── assets/
     └── sample_preview.jpg  # 成片预览
 ```
+
+## 发布与账号（重要）
+
+- **GitHub 账号固定为 `openclawzhangchong`**，本技能仓库 https://github.com/openclawzhangchong/zaoan-wufu 。
+- 用户会**直接发 GitHub 令牌**过来（`gho_…` / `ghp_…`）。**不要再反问账号或授权方式**，拿到令牌直接用该账号操作。
+- 推送用脚本，令牌**只在命令里用，不写入任何文件、不留在 git remote**：
+
+```bash
+bash scripts/push_github.sh "<TOKEN>" "chore: 更新说明"   # 自动校验账号 → 同步技能 → 提交 → 推送
+```
+
+- 用完提醒用户撤销该令牌。用户长期档案另见 `/root/.codebuddy/USER_PROFILE.md`。
 
 ## 定制
 
