@@ -153,14 +153,15 @@ def render(cfg, bg, tw, th, out_path, band=(0.04, 0.94), bias=0.5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--image", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                                    "assets", "cover_bg.jpg"),
-                    help="封面底图，默认复用技能自带 assets/cover_bg.jpg（暖金留白+红山茶，不额外耗积分）")
+    ap.add_argument("--image", help="封面底图；省略则按 config.assets.cover_bg 从备用素材库自动挑，0 积分")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--also-1x1", action="store_true", help="额外输出 1080×1080 方形图（部分分享卡片用）")
     args = ap.parse_args()
 
     cfg = json.load(open(args.config, encoding="utf-8"))
+    if not args.image:
+        rel = cfg.get("assets", {}).get("cover_bg") or "assets/cover_bg.jpg"
+        args.image = rel if os.path.isabs(rel) else os.path.join(C.BASE, rel)
     bg = Image.open(args.image).convert("RGB")
     os.makedirs(args.out_dir, exist_ok=True)
     base = cfg["date"]

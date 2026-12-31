@@ -93,7 +93,13 @@ def build_layers(cfg, typo):
     # 廉政一句（小字，不抢主视觉）
     if txt.get("integrity_line"):
         s = txt["integrity_line"]
-        L["line"] = C.render_text(s, C.fit_size(s, 34, 760), (255, 250, 240, 235), [(6, (150, 24, 24, 200))])
+        t = C.render_text(s, C.fit_size(s, 30, 540, C.FONT_SANS), (255, 250, 240, 240),
+                          [(5, (150, 24, 24, 210))], font_path=C.FONT_SANS)
+        pill = Image.new("RGBA", (t.width + 36, t.height + 16), (0, 0, 0, 0))
+        ImageDraw.Draw(pill).rounded_rectangle((0, 0, pill.width - 1, pill.height - 1),
+                                               radius=pill.height // 2, fill=(122, 16, 20, 135))
+        pill.alpha_composite(t, (18, 8))
+        L["line"] = pill
 
     # 左右下角标注
     L["mark"] = C.render_text(txt["mark"], 28, (255, 255, 255, 225),
@@ -107,12 +113,15 @@ def build_layers(cfg, typo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--image", required=True, help="单张 9:16 红金花卉底图")
+    ap.add_argument("--image", help="单张 9:16 红金底图；省略则直接用 config.assets.redgold_bg 本地素材")
     ap.add_argument("--audio", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
     cfg = json.load(open(args.config, encoding="utf-8"))
+    if not args.image:
+        rel = cfg.get("assets", {}).get("redgold_bg") or "assets/cover_bg.jpg"
+        args.image = rel if os.path.isabs(rel) else os.path.join(C.BASE, rel)
     typo = {
         "greeting": (70, 150), "date_num": (690, 300), "date_line": (580, 500),
         "lines": [(540, 790), (540, 1050), (540, 1310)],

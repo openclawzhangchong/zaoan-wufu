@@ -1,8 +1,8 @@
 ---
 name: zaoan-wufu
 display_name: 早安五福 · 每日祝福视频（出图＋本地合成）
-version: 2.6.0
-description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复刻新华社『早安·接住五福』同款版式：5 张 AI 吉祥图（每镜约 2 秒推拉动效＋柔光转场）＋本地叠加红字金白描边大字＋顶部日期主题与底部祝福语 TTS 朗读（默认成熟男声云扬，不配背景音乐，用户可自备 BGM）＋右下角「智策Ai廉政系」署名。默认『廉政模式』适配纪委廉政系统（青莲、翠竹、苍松、明月清风等清正意象＋可自定义廉政一句），也支持 --mode general 通用吉祥模式。问候语按时间自动选早安/中午好/下午好/晚上好，可强制指定。自动计算农历、干支、节气、节日、生肖。同时输出可直接复制的抖音发布文案（标题＋正文＋话题，面向 50–60 岁男性转发向）与当日封面图（9:16 / 6:7 / 1:1，分享到朋友圈聊天时展示）。当用户说『生成今天的早安五福』『出一期祝福视频』『做明天的中午好视频』『廉政早安文案』或需要每日吉祥祝福短视频时使用。"
+version: 2.7.0
+description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复刻新华社『早安·接住五福』同款版式：5 张 AI 吉祥图（每镜约 2 秒推拉动效＋柔光转场）＋本地叠加红字金白描边大字＋顶部日期主题与底部祝福语 TTS 朗读（默认成熟男声云扬，不配背景音乐，用户可自备 BGM）＋右下角「智策Ai廉政系」署名。默认『廉政模式』适配纪委廉政系统（青莲、翠竹、苍松、明月清风等清正意象＋可自定义廉政一句），也支持 --mode general 通用吉祥模式。问候语按时间自动选早安/中午好/下午好/晚上好，可强制指定。自动计算农历、干支、节气、节日、生肖。同时输出可直接复制的抖音发布文案（标题＋正文＋话题，面向 50–60 岁男性转发向）与当日封面图（9:16 / 6:7 / 1:1，分享到朋友圈聊天时展示）。内置 40 张备用本地素材（20 张红金底图 + 4 套青绿五镜套图），默认每日复用、0 生成积分，仅在用户要求换新画面时才调用 ImageGen。当用户说『生成今天的早安五福』『出一期祝福视频』『做明天的中午好视频』『廉政早安文案』或需要每日吉祥祝福短视频时使用。"
 ---
 
 # 早安五福 · 每日祝福视频（出图＋本地合成）
@@ -14,7 +14,7 @@ description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复�
 | 路线 | 生成成本 | 说明 |
 |---|---|---|
 | 5 条 AI 视频 | 约 250–500 积分 | 有真实物理运动，但贵、镜头色调易漂移 |
-| **5 张 AI 图 ＋ 本地动效（默认）** | **约 25–50 积分** | 保留 5 镜节奏，推拉/转场/粒子/文字/TTS 全部本地合成，0 生成积分；默认不配 BGM |
+| **本地备用套图 ＋ 本地动效（默认）** | **0 积分** | 仓库自带 4 套青绿五镜套图，推拉/转场/粒子/文字/TTS 全部本地合成；默认不配 BGM |
 
 新华社成片真正值钱的是**固定大字版式＋青绿暖金吉祥氛围＋5 个意象依次出场＋生肖萌宠收尾**，复杂物理运动不是刚需。中老年受众要的是字大、清楚、喜庆、好转发，因此本路线性价比最高、质量最稳。
 
@@ -22,14 +22,28 @@ description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复�
 
 | 皮肤 | 参考对象 | 出图量 | 合成脚本 | 适用场景 |
 |---|---|---|---|---|
-| `qinglv`（默认） | 新华社《早安·接住五福》青绿暖金 3D 五镜版 | 5 张图（25–50 积分） | `scripts/compose.py` | 画面丰富、有生肖萌宠收尾 |
-| `redgold` | 视频号「衡水发布」红金花卉大字版（10 万+转发） | **1 张图（5–10 积分）** | `scripts/compose_redgold.py` | 极简大字、转发率最高，长辈审美最大公约数 |
+| `qinglv`（默认） | 新华社《早安·接住五福》青绿暖金 3D 五镜版 | 本地 4 套 × 5 张（0 积分） | `scripts/compose.py` | 画面丰富、有生肖萌宠收尾 |
+| `redgold` | 视频号「衡水发布」红金花卉大字版（10 万+转发） | **本地 20 张底图轮换（0 积分）** | `scripts/compose_redgold.py` | 极简大字、转发率最高，长辈审美最大公约数 |
 
 红金版版式：左上竖排黄字问候＋顶部「12 [吉祥] 31」＋「农历XX 星期X」＋三行超大红字白粗描边主句（取自当日“好运日”定调，如「今天是 / 圆满收官 / 好运日」，与衡水体文案一致）＋底部廉政一句＋左下「AI辅助生成画面」＋右下「智策Ai廉政系」。出图提示词读 `config.redgold.image_prompt`，仅 1 张无字底图，配缓慢推近＋金粉粒子＋TTS 朗读。
 
+## 本地备用素材库（默认 0 积分，优先用）
+
+`assets/library.json` 是素材索引，`generate.py` 会**按日期 + 季节 + 节日 + 模式**自动挑图并写入 `config.assets`：
+
+| 类别 | 数量 | 目录 | 说明 |
+|---|---|---|---|
+| 红金底图 | 20 张 | `assets/redgold/bg_01..20.jpg` | 上方暖金留白＋下方花卉/吉祥物，红金视频与封面共用 |
+| 青绿五镜套图 | 4 套 × 5 张 | `assets/qinglv/set_01..04/shot_1..5.jpg` | 每套同风格锚、色调一致，含生肖萌宠收尾 |
+
+- 默认**直接复用本地素材，0 生成积分**；只有用户明确要换新画面时，才读 `config.redgold.image_prompt` 或 `config.shots[i].prompt` 调 ImageGen，并用 `--image` / `--images-dir` 指定新图。
+- 选图口径：元旦/春节优先冬景、中秋用金桂金菊、国庆用秋景、春夏用对应花卉；同档按日期轮换，不会连日重复；封面底图与当日视频底图同季不同图。
+- 扩充素材：把新图缩到 1080×1920 JPEG 放进对应目录，在 `assets/library.json` 追加一条 `{id, name, file, tags}`（红金）或 `{id, name, tags, shots}`（青绿）即可，脚本自动纳入轮换。
+- `config.assets` 中的路径均相对技能根目录，换电脑安装后仍可用。
+
 ## 封面（必出，和成片一起交付）
 
-分享到朋友圈、聊天、视频号主页时，别人先看到的是**封面**，所以每天必须单独出一张，不能让用户手动选帧。`scripts/make_cover.py` 用**固定底图** `assets/cover_bg.jpg`（上方大面积暖金留白＋下方红山茶，**每天复用、不额外耗积分**）叠加当日文字：
+分享到朋友圈、聊天、视频号主页时，别人先看到的是**封面**，所以每天必须单独出一张，不能让用户手动选帧。`scripts/make_cover.py` 从 `assets/redgold/` 备用库按当日季节挑一张底图（上方大面积暖金留白＋下方花卉，**0 积分**，兜底 `assets/cover_bg.jpg`）叠加当日文字：
 
 - 版式：左竖排红字白描边问候＋顶部「12 [吉祥] 31」＋「农历XX 星期X」＋三行超大红字主句（与当日「好运日」定调一致）＋底部半透明红底托的廉洁小字＋左下「AI辅助生成画面」＋右下「智策Ai廉政系」。
 - 输出三张：`封面_9x16_<date>.jpg`（1080×1920，抖音/视频号主封面）、`封面_6x7_<date>.jpg`（1080×1260，视频号后台上传封面推荐比例）、`封面_1x1_<date>.jpg`（1080×1080，部分分享卡片用）。
@@ -47,7 +61,7 @@ description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复�
 7. **合规与署名**：左下角固定「AI辅助生成画面」；**右下角固定小字「智策Ai廉政系」**（用户指定，可用 `--brand` 改，`--brand ""` 关闭）；其他单位落款仅在用户明确给出且经单位审核时添加，不主动以官方机构名义落款。
 8. **发布文案（必出，衡水体）**：`generate.py` 每天生成 `发布文案.txt`（可直接复制），结构固定为「今天是XX好运日！＋两句短祝福（祝您…！愿您…！）＋ 15 个左右话题 ＋ 落款（制作/智策Ai廉政系，含AI生成内容）」，复刻视频号 10 万+转发爆款的写法；模板库 `data/copywriting.json`（`day_lines` / `bless` / `tags`），按日轮换不重样。`config.publish` 有 `title / copy / full / tags`。输出时务必把「标题」和「正文（含话题）」原文贴给用户。
 9. **廉洁元素要“小”**：用户主线是 50–60 岁人群的转发量，廉洁主题只是底色，不能抢主视觉——画面里“廉政一句”只做底部小字（青绿版 36px、红金版 34px 半透明），评论区话题只保留 `#清风正气 #廉洁文化` 两个并放在最后；正文与画面大字用“好运日＋健康平安＋家和顺遂”这类全民祝福语。
-10. **封面必出**：每次出片都要跑 `make_cover.py`，把 9:16 和 6:7 两张封面和成片一起交付；封面底图固定用 `assets/cover_bg.jpg`，不额外消耗生成积分。
+10. **封面必出**：每次出片都要跑 `make_cover.py`，把 9:16 和 6:7 两张封面和成片一起交付；封面底图从本地备用库自动取，0 积分。
 
 ## 依赖
 
@@ -65,11 +79,9 @@ RUN=/workspace/zaoan_wufu_run
 # 1. 生成当日配置与 5 条出图提示词（自动算农历/节气/问候语/廉政句）
 python3.11 $SK/scripts/generate.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
 
-# 2. 读取 $RUN/config.json 中的 shots[i].prompt，按顺序调用 ImageGen 生成 5 张 9:16 图，
-#    保存为 $RUN/shot_1.png ... shot_5.png。
-#    第 1 张不带参考图；第 2–5 张把 shot_1.png 作为 images 参考，
-#    prompt 开头写「保持参考图的配色、3D 质感、光影与上下留白构图，画面主体换成：…」，保证风格统一。
-#    5 张图约 25–50 积分，生成前先告知用户。
+# 2. 默认跳过出图：config.assets 已指向本地备用素材，0 积分。
+#    仅当用户要求换新画面时，才按 shots[i].prompt 调 ImageGen 生成 5 张，
+#    第 1 张不带参考图；第 2–5 张把 shot_1.png 作为 images 参考保持风格统一。
 
 # 3. 生成 TTS 朗读（顶部主题＋底部祝福，config.audio.tts_text / voice / rate）
 python3.11 - <<'EOF'
@@ -85,13 +97,13 @@ EOF
 # 4. 音频合成（默认仅 TTS；若用户给了 BGM 文件，追加 --bgm "<音乐文件路径>" 自动 ducking）
 python3.11 $SK/scripts/make_audio.py --config $RUN/config.json --tts $RUN/tts.mp3 --out $RUN/audio.wav
 
-# 5. 合成 10 秒成片
-#    青绿五镜版（5 图）：
-python3.11 $SK/scripts/compose.py --config $RUN/config.json --images-dir $RUN --audio $RUN/audio.wav --out "$OUT"
-#    红金大字版（1 图，读 config.redgold.image_prompt 生成底图存 $RUN/bg_redgold.png）：
-python3.11 $SK/scripts/compose_redgold.py --config $RUN/config.json --image $RUN/bg_redgold.png --audio $RUN/audio.wav --out "$OUT"
+# 5. 合成 10 秒成片（均省略图片参数，自动读 config.assets 本地素材，0 积分）
+#    青绿五镜版：
+python3.11 $SK/scripts/compose.py --config $RUN/config.json --audio $RUN/audio.wav --out "$OUT"
+#    红金大字版：
+python3.11 $SK/scripts/compose_redgold.py --config $RUN/config.json --audio $RUN/audio.wav --out "$OUT"
 
-# 6. 生成当日封面（固定底图复用，0 积分）
+# 6. 生成当日封面（自动读 config.assets.cover_bg，0 积分）
 python3.11 $SK/scripts/make_cover.py --config $RUN/config.json --out-dir $RUN --also-1x1
 ```
 
@@ -110,9 +122,9 @@ python3.11 $SK/scripts/make_cover.py --config $RUN/config.json --out-dir $RUN --
 | | `--bgm <路径>` | 可选：混入用户自备背景音乐，默认不配 |
 | | `--brand "…"` | 右下角小字，默认「智策Ai廉政系」，传空串关闭 |
 | `make_audio.py` | `--tts` `--bgm` `--out` | 默认仅 TTS；给 `--bgm` 才混音并 ducking |
-| `compose.py` | `--config` `--images-dir` `--audio` `--out` | 青绿五镜版成片合成 |
-| `compose_redgold.py` | `--config` `--image` `--audio` `--out` | 红金大字版成片合成 |
-| `make_cover.py` | `--config` `--out-dir` `--also-1x1` `--image` | 生成 9:16 / 6:7（可选 1:1）封面，默认复用 `assets/cover_bg.jpg` |
+| `compose.py` | `--config` `--images-dir` `--audio` `--out` | 青绿五镜版合成，`--images-dir` 省略则用本地套图 |
+| `compose_redgold.py` | `--config` `--image` `--audio` `--out` | 红金大字版合成，`--image` 省略则用本地底图 |
+| `make_cover.py` | `--config` `--out-dir` `--also-1x1` `--image` | 生成 9:16 / 6:7（可选 1:1）封面，`--image` 省略则用本地底图 |
 
 ## 目录结构
 
@@ -130,9 +142,11 @@ zaoan-wufu/
 │   ├── make_cover.py       # 当日封面：9:16 / 6:7 / 1:1
 │   └── push_github.sh      # 一键同步推送到 GitHub（账号 openclawzhangchong）
 ├── data/copywriting.json   # 爆款发布文案模板库（标题/开场/正文/转发引导/话题）
-└── assets/
-    ├── cover_bg.jpg        # 封面固定底图（暖金留白＋红山茶，每日复用）
-    └── sample_preview.jpg  # 成片预览
+├── assets/
+│   ├── redgold/            # 20 张红金底图 bg_01..20.jpg
+│   ├── qinglv/             # 4 套青绿五镜套图 set_01..04
+│   ├── cover_bg.jpg        # 封面兜底底图（暖金留白＋红山茶）
+│   └── sample_preview.jpg  # 成片预览
 ```
 
 ## 发布与账号（重要）

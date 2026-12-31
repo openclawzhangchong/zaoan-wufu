@@ -17,9 +17,20 @@
 - **发布文案**：每天同时输出 `发布文案.txt`（衡水体：「今天是XX好运日！＋短祝福排比＋约15个话题＋落款」，直接可粘贴视频号/抖音），面向 50–60 岁男性转发；廉洁只留 2 个话题在末尾、画面小字
 - **模式**：默认「廉政模式」（青莲、翠竹、苍松、明月清风等清正意象），可用 `--mode general` 切通用吉祥模式
 
+## 本地备用素材库（默认 0 积分）
+
+仓库已内置 **40 张备用底图**，每天由 `generate.py` 按日期＋季节＋节日自动挑图写入 `config.assets`，**无需再调 AI 出图，日常出片 0 生成积分**：
+
+| 类别 | 数量 | 目录 | 用途 |
+|---|---|---|---|
+| 红金底图 | 20 张 | `assets/redgold/bg_01..20.jpg` | 红金大字版成片＋当日封面共用，上方暖金留白下方花卉，覆盖四季与元旦/春节/中秋/国庆 |
+| 青绿五镜套图 | 4 套 × 5 张 | `assets/qinglv/set_01..04/` | 青绿五镜版，每套同风格锚、色调一致，含生肖萌宠收尾 |
+
+索引见 `assets/library.json`。只有想换新画风时才按 `config` 里的提示词调 ImageGen，并把新图传给 `--image` / `--images-dir`。要扩充素材：把 1080×1920 JPEG 放入对应目录，在 `library.json` 追加一条记录即可。
+
 ## 每日封面（自动生成）
 
-分享到朋友圈/聊天时别人先看到封面，所以每天自动出封面、不用手动选帧。`scripts/make_cover.py` 用固定底图 `assets/cover_bg.jpg`（上方暖金留白＋下方红山茶，**每日复用、0 积分**）叠当日文字，输出：
+分享到朋友圈/聊天时别人先看到封面，所以每天自动出封面、不用手动选帧。`scripts/make_cover.py` 从本地备用库按当日季节挑底图（**0 积分**，兜底 `assets/cover_bg.jpg`）叠当日文字，输出：
 
 | 文件 | 尺寸 | 用途 |
 |---|---|---|
@@ -98,14 +109,17 @@ zaoan-wufu/
 │   ├── layout.json         # 画幅、镜头节奏、转场点、字号坐标
 │   └── copywriting.json    # 发布文案模板库（标题/开场/正文/转发引导/话题）
 ├── scripts/
-│   ├── generate.py         # 日期 → config.json + 提示词包.md
+│   ├── generate.py         # 日期 → config.json + 提示词包.md + 发布文案.txt
 │   ├── make_audio.py       # 默认仅 TTS；可选混入自备 BGM 并 ducking
-│   ├── compose.py          # 青绿五镜版：5 图 ＋ 动效 ＋ 文字层 → MP4
-│   ├── compose_redgold.py  # 红金大字版：1 图 ＋ 大字版式 → MP4
+│   ├── compose.py          # 青绿五镜版：本地套图 ＋ 动效 ＋ 文字层 → MP4
+│   ├── compose_redgold.py  # 红金大字版：本地底图 ＋ 大字版式 → MP4
 │   ├── make_cover.py       # 当日封面：9:16 / 6:7 / 1:1
 │   └── push_github.sh      # 一键同步推送到 GitHub
 └── assets/
-    ├── cover_bg.jpg        # 封面固定底图（暖金留白＋红山茶，每日复用）
+    ├── library.json        # 备用素材库索引（40 张）
+    ├── redgold/            # 20 张红金底图 bg_01..20.jpg
+    ├── qinglv/             # 4 套青绿五镜套图 set_01..04
+    ├── cover_bg.jpg        # 封面兜底底图
     └── sample_preview.jpg  # 成片预览
 ```
 

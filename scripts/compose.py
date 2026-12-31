@@ -99,12 +99,23 @@ def build_corner(cfg, typo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--images-dir", required=True, help="含 shot_1.png ... shot_5.png 的目录")
+    ap.add_argument("--images-dir", help="含 shot_1.png ... shot_5.png 的目录；省略则直接用 config.assets 本地套图")
     ap.add_argument("--audio", required=True)
     ap.add_argument("--out", help="输出 MP4 路径，默认读取 config.output.filename")
     args = ap.parse_args()
     cfg = json.load(open(args.config, encoding="utf-8"))
     typo = json.load(open(os.path.join(BASE, "data", "layout.json"), encoding="utf-8"))["typography"]
+    def resolve(path):
+        return path if os.path.isabs(path) else os.path.join(BASE, path)
+    if args.images_dir:
+        img_paths = [os.path.join(args.images_dir, f"shot_{i}.png") for i in range(1, 6)]
+        img_paths = [p if os.path.exists(p) else os.path.join(args.images_dir, f"shot_{i}.jpg")
+                     for i, p in enumerate(img_paths, 1)]
+    else:
+        shots = cfg.get("assets", {}).get("qinglv_shots") or []
+        if len(shots) != 5:
+            raise SystemExit("未提供 --images-dir 且 config.assets.qinglv_shots 不足 5 张")
+        img_paths = [resolve(p) for p in shots]
     W, H = 1080, 1920
     FPS = 30
     DUR = 10.0
@@ -114,8 +125,8 @@ def main():
     trans_half = 0.18
     out = args.out or os.path.join("/workspace", cfg["output"]["filename"])
 
-    srcs = [Image.open(os.path.join(args.images_dir, s["file"])).convert("RGB").resize((SW, SH), Image.Resampling.LANCZOS)
-            for s in shots]
+    srcs = [Image.open(p).convert("RGB").resize((SW, SH), Image.Resampling.LANCZOS)
+            for p in img_paths]
 
     def shot_frame(i, u):
         s = shots[i]

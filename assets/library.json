@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "note": "备用本地素材库，按日期/季节/节日自动轮换，每日 0 生成积分",
+  "redgold": [
+    {
+      "id": "bg_01",
+      "name": "雪中山茶",
+      "file": "assets/redgold/bg_01.jpg",
+      "tags": [
+        "冬",
+        "元旦",
+        "春节",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_02",
+      "name": "红梅",
+      "file": "assets/redgold/bg_02.jpg",
+      "tags": [
+        "冬",
+        "春节",
+        "元旦",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_03",
+      "name": "中国结",
+      "file": "assets/redgold/bg_03.jpg",
+      "tags": [
+        "春节",
+        "元旦",
+        "元宵"
+      ]
+    },
+    {
+      "id": "bg_04",
+      "name": "红灯笼",
+      "file": "assets/redgold/bg_04.jpg",
+      "tags": [
+        "春节",
+        "元旦",
+        "元宵",
+        "国庆节"
+      ]
+    },
+    {
+      "id": "bg_05",
+      "name": "红牡丹",
+      "file": "assets/redgold/bg_05.jpg",
+      "tags": [
+        "春",
+        "五一",
+        "母亲节"
+      ]
+    },
+    {
+      "id": "bg_06",
+      "name": "桃花",
+      "file": "assets/redgold/bg_06.jpg",
+      "tags": [
+        "春",
+        "三八",
+        "清明"
+      ]
+    },
+    {
+      "id": "bg_07",
+      "name": "白玉兰",
+      "file": "assets/redgold/bg_07.jpg",
+      "tags": [
+        "春",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_08",
+      "name": "杏花",
+      "file": "assets/redgold/bg_08.jpg",
+      "tags": [
+        "春",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_09",
+      "name": "粉荷",
+      "file": "assets/redgold/bg_09.jpg",
+      "tags": [
+        "夏",
+        "端午节",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_10",
+      "name": "栀子",
+      "file": "assets/redgold/bg_10.jpg",
+      "tags": [
+        "夏",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_11",
+      "name": "紫薇",
+      "file": "assets/redgold/bg_11.jpg",
+      "tags": [
+        "夏",
+        "七夕"
+      ]
+    },
+    {
+      "id": "bg_12",
+      "name": "向日葵",
+      "file": "assets/redgold/bg_12.jpg",
+      "tags": [
+        "夏",
+        "秋",
+        "正能量"
+      ]
+    },
+    {
+      "id": "bg_13",
+      "name": "红月季",
+      "file": "assets/redgold/bg_13.jpg",
+      "tags": [
+        "春",
+        "夏",
+        "日常"
+      ]
+    },
+    {
+      "id": "bg_14",
+      "name": "红掌",
+      "file": "assets/redgold/bg_14.jpg",
+      "tags": [
+        "秋",
+        "日常"
+      ]
+    },
+    {
+      "id": "bg_15",
+      "name": "金桂",
+      "file": "assets/redgold/bg_15.jpg",
+      "tags": [
+        "秋",
+        "中秋节",
+        "国庆节"
+      ]
+    },
+    {
+      "id": "bg_16",
+      "name": "金菊",
+      "file": "assets/redgold/bg_16.jpg",
+      "tags": [
+        "秋",
+        "重阳节",
+        "廉政"
+      ]
+    },
+    {
+      "id": "bg_17",
+      "name": "银杏红枫",
+      "file": "assets/redgold/bg_17.jpg",
+      "tags": [
+        "秋",
+        "重阳节"
+      ]
+    },
+    {
+      "id": "bg_18",
+      "name": "苹果金橙",
+      "file": "assets/redgold/bg_18.jpg",
+      "tags": [
+        "秋",
+        "冬",
+        "平安"
+      ]
+    },
+    {
+      "id": "bg_19",
+      "name": "红石榴",
+      "file": "assets/redgold/bg_19.jpg",
+      "tags": [
+        "秋",
+        "中秋节",
+        "国庆节"
+      ]
+    },
+    {
+      "id": "bg_20",
+      "name": "金桔",
+      "file": "assets/redgold/bg_20.jpg",
+      "tags": [
+        "冬",
+        "春节",
+        "元旦"
+      ]
+    }
+  ],
+  "qinglv": [
+    {
+      "id": "set_01",
+      "name": "翠竹清茶松鹤",
+      "tags": [
+        "冬",
+        "元旦",
+        "廉政",
+        "日常"
+      ],
+      "shots": [
+        "assets/qinglv/set_01/shot_1.jpg",
+        "assets/qinglv/set_01/shot_2.jpg",
+        "assets/qinglv/set_01/shot_3.jpg",
+        "assets/qinglv/set_01/shot_4.jpg",
+        "assets/qinglv/set_01/shot_5.jpg"
+      ]
+    },
+    {
+      "id": "set_02",
+      "name": "青莲翠竹白鹭",
+      "tags": [
+        "春",
+        "夏",
+        "廉政",
+        "日常"
+      ],
+      "shots": [
+        "assets/qinglv/set_02/shot_1.jpg",
+        "assets/qinglv/set_02/shot_2.jpg",
+        "assets/qinglv/set_02/shot_3.jpg",
+        "assets/qinglv/set_02/shot_4.jpg",
+        "assets/qinglv/set_02/shot_5.jpg"
+      ]
+    },
+    {
+      "id": "set_03",
+      "name": "瑞雪青梅松鹤",
+      "tags": [
+        "冬",
+        "元旦",
+        "春节",
+        "廉政"
+      ],
+      "shots": [
+        "assets/qinglv/set_03/shot_1.jpg",
+        "assets/qinglv/set_03/shot_2.jpg",
+        "assets/qinglv/set_03/shot_3.jpg",
+        "assets/qinglv/set_03/shot_4.jpg",
+        "assets/qinglv/set_03/shot_5.jpg"
+      ]
+    },
+    {
+      "id": "set_04",
+      "name": "清泉幽兰祥云",
+      "tags": [
+        "春",
+        "秋",
+        "廉政",
+        "日常"
+      ],
+      "shots": [
+        "assets/qinglv/set_04/shot_1.jpg",
+        "assets/qinglv/set_04/shot_2.jpg",
+        "assets/qinglv/set_04/shot_3.jpg",
+        "assets/qinglv/set_04/shot_4.jpg",
+        "assets/qinglv/set_04/shot_5.jpg"
+      ]
+    }
+  ]
+}

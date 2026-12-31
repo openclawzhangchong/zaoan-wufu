@@ -15,6 +15,8 @@ with open(os.path.join(BASE, "data", "layout.json"), encoding="utf-8") as f:
     LAYOUT = json.load(f)
 with open(os.path.join(BASE, "data", "copywriting.json"), encoding="utf-8") as f:
     COPY = json.load(f)
+with open(os.path.join(BASE, "assets", "library.json"), encoding="utf-8") as f:
+    LIB = json.load(f)
 
 SOLAR_FESTIVALS = {
     (1, 1): "元旦", (2, 14): "情人节", (3, 8): "妇女节", (3, 12): "植树节",
@@ -275,6 +277,41 @@ def build_publish(facts, txt, greeting, mode):
     return {"title": title, "copy": body, "tags": tag_text, "full": full, "scene": scene}
 
 
+
+def pick_assets(facts, mode):
+    """从本地备用素材库按日期 + 季节 + 节日自动挑底图，每日 0 生成积分"""
+    y, m, dd = (int(x) for x in facts["date"].split("-"))
+    ordinal = dt.date.fromisoformat(facts["date"]).toordinal()
+    tags = {{"winter": "冬", "spring": "春", "summer": "夏", "autumn": "秋"}[season_of(m)]}
+    tags |= set(facts["festivals"])
+    if facts["term"]:
+        tags.add(facts["term"])
+    if facts["is_year_end"] or facts["is_new_year"]:
+        tags.add("元旦")
+    if mode == "integrity":
+        tags.add("廉政")
+
+    def rank(pool):
+        return sorted(enumerate(pool), key=lambda p: (
+            -len(tags & set(p[1]["tags"])),
+            (p[0] + ordinal) % len(pool),
+        ))
+
+    ranked_rg = rank(LIB["redgold"])
+    rg = [it for _, it in ranked_rg]
+    best = tag_hit(tags, rg[0]["tags"])
+    same = [it for it in rg if tag_hit(tags, it["tags"]) == best]
+    cover = same[1] if len(same) > 1 else rg[0]
+    ql = [it for _, it in rank(LIB["qinglv"])]
+    return {
+        "redgold_bg": rg[0]["file"], "redgold_name": rg[0]["name"],
+        "cover_bg": cover["file"], "cover_name": cover["name"],
+        "qinglv_set": os.path.dirname(ql[0]["shots"][0]), "qinglv_name": ql[0]["name"],
+        "qinglv_shots": ql[0]["shots"],
+        "source": "local_library",
+    }
+
+
 def build_config(args):
     d = dt.date.fromisoformat(args.date) if args.date else dt.date.today() + dt.timedelta(days=args.offset)
     facts = get_day_facts(d)
@@ -320,6 +357,7 @@ def build_config(args):
         "redgold": {"lines": rg_lines,
                     "image_prompt": REDGOLD_BG[d.toordinal() % len(REDGOLD_BG)]},
         "publish": pub,
+        "assets": pick_assets(facts, mode),
         "output": {"filename": f"{greeting}_{d.isoformat()}_{txt['top2'].replace(' ', '')}.mp4"},
     }
     return cfg
@@ -339,8 +377,9 @@ def to_markdown(cfg):
          f"- 廉政一句：{t['integrity_line']}" if t["integrity_line"] else "- 廉政一句：无",
          f"- 左下角：{t['mark']}" + (f" ｜ 右下角：{t['brand']}" if t.get("brand") else ""),
          f"- TTS 朗读：{cfg['audio']['tts_text'] or '关闭'}",
-         f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS，BGM 由用户自备）'}\n",
-         "## ③ 5 条出图提示词（9:16，上下留白，无文字）\n"]
+         f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS，BGM 由用户自备）'}",
+         f"- 本地备用素材（默认直接复用，0 积分）：红金底图「{cfg['assets']['redgold_name']}」、封面底图「{cfg['assets']['cover_name']}」、青绿套图「{cfg['assets']['qinglv_name']}」\n",
+         "## ③ 5 条出图提示词（仅想换新画面时才调用 ImageGen；默认直接用本地套图，0 积分）\n"]
     for i, s in enumerate(cfg["shots"], 1):
         L.append(f"**镜头 {i}｜{s['start']}–{s['end']}s｜{s['name']}（{s['meaning']}）**\n")
         L.append(f"```\n{s['prompt']}\n```\n")
