@@ -222,7 +222,8 @@ def build_config(args):
         "transitions": LAYOUT["transitions"],
         "audio": {"tts": not args.no_tts, "tts_text": tts_text,
                   "voice": args.voice, "rate": args.rate,
-                  "tts_start": args.tts_start, "bgm_duck": LAYOUT["bgm_duck"]},
+                  "tts_start": args.tts_start, "bgm_duck": LAYOUT["bgm_duck"],
+                  "bgm_path": args.bgm or ""},
         "publish": {"title": txt["title"], "tags": txt["tags"]},
         "output": {"filename": f"{greeting}_{d.isoformat()}_{txt['top2'].replace(' ', '')}.mp4"},
     }
@@ -242,7 +243,8 @@ def to_markdown(cfg):
          f"- 底部：{t['foot1']} / {t['foot2']}",
          f"- 廉政一句：{t['integrity_line']}" if t["integrity_line"] else "- 廉政一句：无",
          f"- 左下角：{t['mark']}",
-         f"- TTS 朗读：{cfg['audio']['tts_text'] or '关闭'}\n",
+         f"- TTS 朗读：{cfg['audio']['tts_text'] or '关闭'}",
+         f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS，BGM 由用户自备）'}\n",
          "## ③ 5 条出图提示词（9:16，上下留白，无文字）\n"]
     for i, s in enumerate(cfg["shots"], 1):
         L.append(f"**镜头 {i}｜{s['start']}–{s['end']}s｜{s['name']}（{s['meaning']}）**\n")
@@ -265,6 +267,7 @@ def main():
     p.add_argument("--voice", default="zh-CN-XiaoxiaoNeural", help="edge-tts 中文音色")
     p.add_argument("--rate", default="+10%", help="TTS 语速")
     p.add_argument("--tts-start", type=float, default=1.0, help="TTS 起始秒数")
+    p.add_argument("--bgm", help="可选：用户自备背景音乐文件路径，默认不配背景音乐")
     p.add_argument("--out-dir", default="/workspace/zaoan_wufu_run", help="运行目录")
     args = p.parse_args()
     cfg = build_config(args)

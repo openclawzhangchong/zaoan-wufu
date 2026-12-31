@@ -13,7 +13,7 @@
   - 右上角：小太阳 / 弯月 ＋ 问候语（早安 / 中午好 / 下午好 / 晚上好）＋ 竖排「快乐」
   - 底部两行：祝福语 ＋ 廉政一句（小字）
   - 左下角：合规标注「AI辅助生成画面」
-- **声音**：本地合成的五声音阶国风 BGM ＋ 转场风铃音效 ＋ 底部祝福语 TTS 朗读（人声出现时 BGM 自动压低）
+- **声音**：默认**只放底部祝福语 TTS 朗读，不配背景音乐、不加合成音效**；如自备音乐，用 `--bgm <文件路径>` 混入，自动淡入淡出并在人声段压低
 - **模式**：默认「廉政模式」（青莲、翠竹、苍松、明月清风等清正意象），可用 `--mode general` 切通用吉祥模式
 
 ## 成本
@@ -64,6 +64,8 @@ python3.11 $SK/scripts/compose.py --config $RUN/config.json --images-dir $RUN --
 | | `--integrity-line "…"` | 自定义廉政一句 |
 | | `--no-tts` / `--voice` / `--rate` / `--tts-start` | 语音朗读开关、音色、语速、起始时间 |
 | | `--signature "…"` | 可选单位落款（需已获授权） |
+| | `--bgm <路径>` | 可选：混入自备背景音乐，默认不配 |
+| `make_audio.py` | `--tts` `--bgm` `--out` | 默认仅 TTS；给 `--bgm` 才混音并 ducking |
 
 ## 目录结构
 
@@ -75,8 +77,9 @@ zaoan-wufu/
 │   └── layout.json         # 画幅、镜头节奏、转场点、字号坐标
 ├── scripts/
 │   ├── generate.py         # 日期 → config.json + 提示词包.md
-│   ├── make_audio.py       # BGM ＋ 转场音效 ＋ TTS ducking 混音
-│   └── compose.py          # 5 图 ＋ 动效 ＋ 文字层 → MP4
+│   ├── make_audio.py       # 默认仅 TTS；可选混入自备 BGM 并 ducking
+│   ├── compose.py          # 5 图 ＋ 动效 ＋ 文字层 → MP4
+│   └── push_github.sh      # 一键同步推送到 GitHub
 └── assets/
     └── sample_preview.jpg  # 成片预览
 ```
