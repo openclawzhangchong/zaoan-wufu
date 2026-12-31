@@ -144,7 +144,7 @@ def pick_items(facts, mode, count=4):
     return chosen[:count]
 
 
-def build_text(facts, mode, integrity_line, greeting, signature):
+def build_text(facts, mode, integrity_line, greeting, signature, brand):
     d = dt.date.fromisoformat(facts["date"])
     if facts["is_year_end"]:
         line1 = f"{d.year}年最后一天"
@@ -183,8 +183,25 @@ def build_text(facts, mode, integrity_line, greeting, signature):
         tags.insert(1, "#" + facts["term"])
     return {"top1": line1, "top2": line2, "foot1": foot1, "foot2": foot2,
             "greeting": greeting, "corner": "快乐", "integrity_line": integrity_line,
-            "signature": signature, "mark": "AI辅助生成画面",
+            "signature": signature, "brand": brand, "mark": "AI辅助生成画面",
             "title": title, "tags": " ".join(tags)}
+
+
+def build_tts_text(txt, facts, enabled):
+    """朗读顶部日期主题＋主句＋底部祝福语，控制在 10 秒内"""
+    if not enabled:
+        return ""
+    y, m, dd = (int(x) for x in facts["date"].split("-"))
+    if facts["is_year_end"]:
+        top1 = f"今天是{y}年的最后一天"
+    elif facts["is_new_year"]:
+        top1 = f"今天是{y}年的第一天"
+    else:
+        top1 = "今天是" + txt["top1"].replace(" · ", "，").replace(" ", "，")
+    top2 = txt["top2"].replace(" · ", "，").replace(" ", "，")
+    foot1 = txt["foot1"].replace(" ", "，")
+    foot2 = txt["foot2"].replace(" ", "，")
+    return f"{top1}。{top2}。{foot1}。{foot2}。"
 
 
 def build_config(args):
@@ -196,7 +213,7 @@ def build_config(args):
         integ = next((FESTIVAL_INTEGRITY[f] for f in facts["festivals"] if f in FESTIVAL_INTEGRITY),
                      INTEGRITY_LINES[d.toordinal() % len(INTEGRITY_LINES)])
     greeting = args.greeting if args.greeting != "auto" else greeting_auto()
-    txt = build_text(facts, mode, integ, greeting, args.signature)
+    txt = build_text(facts, mode, integ, greeting, args.signature, args.brand)
     items = pick_items(facts, mode, count=4)
     pet = DATA["zodiac_pet"].get(facts["target_zodiac"], DATA["zodiac_pet"]["羊"])
     anchor = DATA["style_anchor"]
@@ -213,8 +230,7 @@ def build_config(args):
                   "file": "shot_5.png", "transition": "定格微笑",
                   **{k: LAYOUT["shots"][4][k] for k in ("start", "end", "zoom", "cy", "cx")}})
 
-    tts_text = (f"{txt['foot1'].replace(' ', '，')}。{txt['foot2'].replace(' ', '，')}。"
-                if not args.no_tts else "")
+    tts_text = build_tts_text(txt, facts, not args.no_tts)
     cfg = {
         "date": d.isoformat(), "mode": mode, "greeting": greeting,
         "icon": "moon" if greeting == "晚上好" else "sun",
@@ -242,7 +258,7 @@ def to_markdown(cfg):
          f"- 右上角：{'弯月' if cfg['icon'] == 'moon' else '金色小太阳'} + 白色「{t['greeting']}」+ 竖排红字「{t['corner']}」",
          f"- 底部：{t['foot1']} / {t['foot2']}",
          f"- 廉政一句：{t['integrity_line']}" if t["integrity_line"] else "- 廉政一句：无",
-         f"- 左下角：{t['mark']}",
+         f"- 左下角：{t['mark']}" + (f" ｜ 右下角：{t['brand']}" if t.get("brand") else ""),
          f"- TTS 朗读：{cfg['audio']['tts_text'] or '关闭'}",
          f"- 背景音乐：{cfg['audio'].get('bgm_path') or '不配（仅 TTS，BGM 由用户自备）'}\n",
          "## ③ 5 条出图提示词（9:16，上下留白，无文字）\n"]
@@ -264,10 +280,11 @@ def main():
     p.add_argument("--integrity-line", help="自定义廉政一句")
     p.add_argument("--signature", help="可选单位落款（需已获授权）")
     p.add_argument("--no-tts", action="store_true", help="关闭底部祝福语 TTS 朗读")
-    p.add_argument("--voice", default="zh-CN-XiaoxiaoNeural", help="edge-tts 中文音色")
-    p.add_argument("--rate", default="+10%", help="TTS 语速")
-    p.add_argument("--tts-start", type=float, default=1.0, help="TTS 起始秒数")
+    p.add_argument("--voice", default="zh-CN-YunyangNeural", help="edge-tts 中文音色（默认云扬：成熟稳重男声）")
+    p.add_argument("--rate", default="+16%", help="TTS 语速（默认 +16%，确保顶部+底部全文在 10 秒内读完）")
+    p.add_argument("--tts-start", type=float, default=0.4, help="TTS 起始秒数")
     p.add_argument("--bgm", help="可选：用户自备背景音乐文件路径，默认不配背景音乐")
+    p.add_argument("--brand", default="智策Ai廉政系", help="右下角小字署名，传空字符串可关闭")
     p.add_argument("--out-dir", default="/workspace/zaoan_wufu_run", help="运行目录")
     args = p.parse_args()
     cfg = build_config(args)

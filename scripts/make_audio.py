@@ -74,6 +74,8 @@ def main():
         start = float(acfg.get("tts_start", 1.0))
         i0 = min(int(start * SR), n)
         k = min(len(voice), n - i0)
+        if k < min(len(voice), n - i0):
+            print("⚠ TTS 超出成片时长，末尾会被截断，建议提高 --rate 或提前 --tts-start")
         if k > 0:
             if bgm_path:
                 # 人声段平滑压低 BGM

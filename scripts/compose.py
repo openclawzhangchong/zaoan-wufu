@@ -157,6 +157,9 @@ def main():
         lay["line"] = render_text(txt["integrity_line"], fit_size(txt["integrity_line"], p["size"], p["max_width"]), RED, [(7, WHITE)])
     lay["mark"] = render_text(txt["mark"], typo["mark"]["size"], (255, 255, 255, 220),
                               shadow=((2, 2), (0, 0, 0, 90)), font_path=FONT_SANS)
+    if txt.get("brand"):
+        lay["brand"] = render_text(txt["brand"], typo["brand"]["size"], (255, 255, 255, 220),
+                                   shadow=((2, 2), (0, 0, 0, 90)), font_path=FONT_SANS)
     rx = build_corner(cfg, typo)
     c = typo["corner"]
     rx_pos = (W - 24 - c["width"], c["y"])
@@ -206,6 +209,9 @@ def main():
         paste_layer(fr, rx, rx_pos[0] + c["width"] / 2, rx_pos[1] + c["height"] / 2, alpha=min(1, (t - 0.10) / 0.4))
         paste_layer(fr, lay["mark"], typo["mark"]["x"] + lay["mark"].width / 2,
                     typo["mark"]["y"] + lay["mark"].height / 2, alpha=min(1, (t - 1.2) / 0.4))
+        if "brand" in lay:
+            paste_layer(fr, lay["brand"], W - typo["brand"]["x"] - lay["brand"].width / 2,
+                        typo["brand"]["y"] + lay["brand"].height / 2, alpha=min(1, (t - 1.2) / 0.4))
         proc.stdin.write(fr.tobytes())
 
     proc.stdin.close()
