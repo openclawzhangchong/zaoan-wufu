@@ -146,6 +146,10 @@ zaoan-wufu/
 │   ├── redgold/            # 20 张红金底图 bg_01..20.jpg
 │   ├── qinglv/             # 4 套青绿五镜套图 set_01..04
 │   ├── cover_bg.jpg        # 封面兜底底图（暖金留白＋红山茶）
+│   ├── fonts/              # 随仓库打包的思源宋体/黑体 SC 粗体子集（SIL OFL 1.1 免费商用）
+│   │   ├── NotoSerifCJKsc-Bold.otf
+│   │   ├── NotoSansCJKsc-Bold.otf
+│   │   └── OFL.txt
 │   └── sample_preview.jpg  # 成片预览
 ```
 
