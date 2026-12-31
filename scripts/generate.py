@@ -43,6 +43,20 @@ FESTIVAL_LINE2 = {
     "中秋节": "清风正气 团圆安康", "国庆节": "清风正气 家国长安",
     "重阳节": "清风正气 福寿安康",
 }
+REDGOLD_LINES = [
+    ["愿您", "健康平安", "更加幸福"],
+    ["愿您", "身康体健", "家和万事兴"],
+    ["愿您", "清风常伴", "岁岁平安"],
+    ["愿您", "平安顺遂", "福气满门"],
+    ["愿您", "心宽体健", "天天顺心"],
+    ["愿您", "正气常存", "福寿绵长"],
+]
+REDGOLD_BG = [
+    "一朵盛开的正红色山茶花特写，花瓣饱满带露珠，深绿光泽叶片，暖金色阳光虚化光斑，喜庆温暖明亮通透",
+    "一朵盛开的红色牡丹花特写，花瓣层叠雍容，绿叶衬托，暖金色逆光虚化，传统喜庆吉祥",
+    "一枝盛放的红色月季花特写，花瓣带晨露，深绿叶片，暖金阳光虚化光斑，喜庆祥和",
+    "一束红梅在暖金晨光中绽放，枝干苍劲，花朵正红，背景柔和虚化，传统吉祥喜庆",
+]
 ZODIAC_BY_SOLAR = {2024: "龙", 2025: "蛇", 2026: "马", 2027: "羊", 2028: "猴", 2029: "鸡"}
 
 
@@ -315,6 +329,8 @@ def build_config(args):
                   "voice": args.voice, "rate": args.rate,
                   "tts_start": args.tts_start, "bgm_duck": LAYOUT["bgm_duck"],
                   "bgm_path": args.bgm or ""},
+        "redgold": {"lines": REDGOLD_LINES[d.toordinal() % len(REDGOLD_LINES)],
+                    "image_prompt": REDGOLD_BG[d.toordinal() % len(REDGOLD_BG)]},
         "publish": build_publish(facts, txt, greeting, mode),
         "output": {"filename": f"{greeting}_{d.isoformat()}_{txt['top2'].replace(' ', '')}.mp4"},
     }
