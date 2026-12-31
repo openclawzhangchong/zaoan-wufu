@@ -1,0 +1,107 @@
+---
+name: zaoan-wufu
+display_name: 早安五福 · 每日祝福视频（出图＋本地合成）
+version: 2.0.0
+description: "每天生成一条 10 秒竖屏「吉祥祝福」短视频，复刻新华社『早安·接住五福』同款版式：5 张 AI 吉祥图（每镜约 2 秒推拉动效＋柔光转场）＋本地叠加红字金白描边大字＋底部祝福语 TTS 朗读＋本地合成国风配乐。默认『廉政模式』适配纪委廉政系统（青莲、翠竹、苍松、明月清风等清正意象＋可自定义廉政一句），也支持 --mode general 通用吉祥模式。问候语按时间自动选早安/中午好/下午好/晚上好，可强制指定。自动计算农历、干支、节气、节日、生肖。当用户说『生成今天的早安五福』『出一期祝福视频』『做明天的中午好视频』『廉政早安文案』或需要每日吉祥祝福短视频时使用。"
+---
+
+# 早安五福 · 每日祝福视频（出图＋本地合成）
+
+面向中老年受众的 10 秒竖屏祝福短视频，复刻新华社《12月31日，农历冬月廿三，2026年最后一天，接住这五福，迎接2027！》同款结构。
+
+## 路线选择：为什么是「5 张图 ＋ 本地合成」
+
+| 路线 | 生成成本 | 说明 |
+|---|---|---|
+| 5 条 AI 视频 | 约 250–500 积分 | 有真实物理运动，但贵、镜头色调易漂移 |
+| **5 张 AI 图 ＋ 本地动效（默认）** | **约 25–50 积分** | 保留 5 镜节奏，推拉/转场/粒子/文字/TTS/配乐全部本地合成，0 生成积分 |
+
+新华社成片真正值钱的是**固定大字版式＋青绿暖金吉祥氛围＋5 个意象依次出场＋生肖萌宠收尾**，复杂物理运动不是刚需。中老年受众要的是字大、清楚、喜庆、好转发，因此本路线性价比最高、质量最稳。
+
+## 核心原则（不要违反）
+
+1. **AI 只出无字画面，文字一律本地叠加**。AI 出图极易生成错字，文字层由脚本按固定坐标渲染。
+2. **日期、农历、节气、生肖由 `generate.py` 算，不让模型心算**。
+3. **默认廉政模式**：用户为纪委廉政系统，默认青莲/翠竹/苍松/明月清风等清正意象＋庄重祝福语＋「廉政一句」，不用金元宝、财广进。纯通用祝福传 `--mode general`。
+4. **问候语**：默认 `auto`（5–10 点早安、11–14 点中午好、15–17 点下午好、其余晚上好），可用 `--greeting 中午好` 强制；晚上好时右上角图标自动换成弯月。
+5. **底部祝福语默认 TTS 朗读**：用 `edge-tts`（`zh-CN-XiaoxiaoNeural`，语速 +10%），人声出现时自动压低 BGM（`bgm_duck`）；不需要朗读传 `--no-tts`。
+6. **每天画面不同**：意象库按日期轮换＋节日/节气优先＋季节过滤（盛夏不出雪、深秋不出荷）。
+7. **合规**：左下角固定「AI辅助生成画面」；单位落款仅在用户明确给出且经单位审核时添加，不主动以官方机构名义落款。
+
+## 依赖
+
+```bash
+python3.11 -m pip install --break-system-packages cnlunar edge-tts numpy pillow
+# ffmpeg 需带 libopenh264 编码器（本环境已具备）
+```
+
+## 一键出片流程（Agent 按此执行）
+
+```bash
+SK=/root/.codebuddy/skills/zaoan-wufu
+RUN=/workspace/zaoan_wufu_run
+
+# 1. 生成当日配置与 5 条出图提示词（自动算农历/节气/问候语/廉政句）
+python3.11 $SK/scripts/generate.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
+
+# 2. 读取 $RUN/config.json 中的 shots[i].prompt，按顺序调用 ImageGen 生成 5 张 9:16 图，
+#    保存为 $RUN/shot_1.png ... shot_5.png。
+#    第 1 张不带参考图；第 2–5 张把 shot_1.png 作为 images 参考，
+#    prompt 开头写「保持参考图的配色、3D 质感、光影与上下留白构图，画面主体换成：…」，保证风格统一。
+#    5 张图约 25–50 积分，生成前先告知用户。
+
+# 3. 生成底部祝福语 TTS（config.audio.tts_text / voice / rate）
+python3.11 - <<'EOF'
+import json, asyncio, edge_tts
+c = json.load(open('/workspace/zaoan_wufu_run/config.json', encoding='utf-8'))
+a = c['audio']
+async def main():
+    if a['tts']:
+        await edge_tts.Communicate(a['tts_text'], a['voice'], rate=a['rate']).save('/workspace/zaoan_wufu_run/tts.mp3')
+asyncio.run(main())
+EOF
+
+# 4. 本地合成配乐＋转场音效＋TTS 混音（ducking）
+python3.11 $SK/scripts/make_audio.py --config $RUN/config.json --tts $RUN/tts.mp3 --out $RUN/audio.wav
+
+# 5. 合成 10 秒成片（推拉＋柔光转场＋粒子＋文字层＋角标＋合规标注）
+python3.11 $SK/scripts/compose.py --config $RUN/config.json --images-dir $RUN --audio $RUN/audio.wav \
+    --out "/workspace/$(python3.11 -c "import json;print(json.load(open('$RUN/config.json'))['output']['filename'])")"
+```
+
+最后用 `present_files` 交付 MP4，并附发布标题与话题（`config.publish`）。
+
+## 参数速查
+
+| 脚本 | 参数 | 说明 |
+|---|---|---|
+| `generate.py` | `--date` / `--offset` | 指定日期或相对今天天数 |
+| | `--mode integrity\|general` | 廉政模式（默认）/ 通用模式 |
+| | `--greeting auto\|早安\|中午好\|下午好\|晚上好` | 问候语 |
+| | `--integrity-line "…"` | 自定义廉政一句 |
+| | `--no-tts` / `--voice` / `--rate` / `--tts-start` | 语音朗读开关与音色语速 |
+| | `--signature "…"` | 可选单位落款（需已获授权） |
+| `compose.py` | `--config` `--images-dir` `--audio` `--out` | 成片合成 |
+
+## 目录结构
+
+```
+zaoan-wufu/
+├── SKILL.md                # 本说明
+├── data/
+│   ├── imagery.json        # 风格锚、负面词、通用/廉政意象库、十二生肖萌宠
+│   └── layout.json         # 画幅、镜头节奏、转场点、字号坐标
+├── scripts/
+│   ├── generate.py         # 日期 → config.json + 提示词包.md
+│   ├── make_audio.py       # BGM＋转场音效＋TTS ducking 混音
+│   └── compose.py          # 5 图＋动效＋文字层 → MP4
+└── assets/
+    └── sample_preview.jpg  # 成片预览
+```
+
+## 定制
+
+- 改画风：编辑 `data/imagery.json` 的 `style_anchor`。
+- 改版式/字号/转场点/镜头节奏：编辑 `data/layout.json`。
+- 改廉政一句候选池或节日文案：编辑 `scripts/generate.py` 顶部 `INTEGRITY_LINES` / `FESTIVAL_INTEGRITY` / `FESTIVAL_LINE2`。
+- 改配乐：编辑 `scripts/make_audio.py` 的 `melody` 与合成参数。
