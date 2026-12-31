@@ -1,0 +1,96 @@
+# 早安五福 · 每日吉祥祝福短视频技能
+
+复刻新华社《12月31日，农历冬月廿三，2026年最后一天，接住这五福，迎接2027！》同款版式的 **10 秒竖屏祝福短视频**生成技能。
+
+面向中老年受众：大字、喜庆、好转发。每天一条，画面不重样。
+
+## 成品长什么样
+
+- **画幅**：1080×1920 竖屏，10 秒
+- **结构**：5 张 AI 吉祥图（每镜约 2 秒缓慢推拉）＋ 4 处暖金柔光转场 ＋ 金粉粒子
+- **文字层（本地叠加，绝不由 AI 生成）**
+  - 顶部两行大字：日期主题 ＋ 祝福主句（红字＋白描边＋金边）
+  - 右上角：小太阳 / 弯月 ＋ 问候语（早安 / 中午好 / 下午好 / 晚上好）＋ 竖排「快乐」
+  - 底部两行：祝福语 ＋ 廉政一句（小字）
+  - 左下角：合规标注「AI辅助生成画面」
+- **声音**：本地合成的五声音阶国风 BGM ＋ 转场风铃音效 ＋ 底部祝福语 TTS 朗读（人声出现时 BGM 自动压低）
+- **模式**：默认「廉政模式」（青莲、翠竹、苍松、明月清风等清正意象），可用 `--mode general` 切通用吉祥模式
+
+## 成本
+
+| 路线 | 生成成本 | 说明 |
+|---|---|---|
+| 5 条 AI 视频 | 约 250–500 积分 | 有真实物理运动，但贵、镜头色调易漂移 |
+| **5 张 AI 图 ＋ 本地合成（默认）** | **约 25–50 积分** | 动效 / 转场 / 文字 / 配音全本地做，0 生成积分 |
+
+## 安装
+
+```bash
+# 依赖
+python3.11 -m pip install --break-system-packages cnlunar edge-tts numpy pillow
+# 系统需有 ffmpeg（带 libopenh264）与中文字体（Noto Sans/Serif CJK SC）
+
+# 放入技能目录
+cp -r zaoan-wufu ~/.codebuddy/skills/
+```
+
+## 使用（Agent 按此执行）
+
+```bash
+SK=/root/.codebuddy/skills/zaoan-wufu
+RUN=/workspace/zaoan_wufu_run
+
+# 1. 生成当日配置与 5 条出图提示词（自动算农历 / 干支 / 节气 / 节日 / 生肖 / 问候语）
+python3.11 $SK/scripts/generate.py --date 2026-12-31 --greeting 中午好 --out-dir $RUN
+
+# 2. 读 $RUN/config.json 的 shots[i].prompt，按顺序出 5 张 9:16 图 → shot_1.png ... shot_5.png
+#    第 1 张不带参考图；第 2–5 张用 shot_1.png 作参考图，保证风格统一
+
+# 3. 合成底部祝福语 TTS（config.audio.tts_text / voice / rate）
+# 4. 配乐＋转场音效＋TTS ducking 混音
+python3.11 $SK/scripts/make_audio.py --config $RUN/config.json --tts $RUN/tts.mp3 --out $RUN/audio.wav
+
+# 5. 合成 10 秒成片
+python3.11 $SK/scripts/compose.py --config $RUN/config.json --images-dir $RUN --audio $RUN/audio.wav --out out.mp4
+```
+
+### 常用参数
+
+| 脚本 | 参数 | 说明 |
+|---|---|---|
+| `generate.py` | `--date` / `--offset` | 指定日期或相对今天的天数 |
+| | `--mode integrity\|general` | 廉政模式（默认）/ 通用模式 |
+| | `--greeting auto\|早安\|中午好\|下午好\|晚上好` | 问候语，默认按时间自动选 |
+| | `--integrity-line "…"` | 自定义廉政一句 |
+| | `--no-tts` / `--voice` / `--rate` / `--tts-start` | 语音朗读开关、音色、语速、起始时间 |
+| | `--signature "…"` | 可选单位落款（需已获授权） |
+
+## 目录结构
+
+```
+zaoan-wufu/
+├── SKILL.md                # 技能说明（Agent 读取）
+├── data/
+│   ├── imagery.json        # 风格锚、负面词、通用/廉政意象库、十二生肖萌宠
+│   └── layout.json         # 画幅、镜头节奏、转场点、字号坐标
+├── scripts/
+│   ├── generate.py         # 日期 → config.json + 提示词包.md
+│   ├── make_audio.py       # BGM ＋ 转场音效 ＋ TTS ducking 混音
+│   └── compose.py          # 5 图 ＋ 动效 ＋ 文字层 → MP4
+└── assets/
+    └── sample_preview.jpg  # 成片预览
+```
+
+## 定制
+
+- 改画风：`data/imagery.json` 的 `style_anchor`
+- 改版式 / 字号 / 转场点 / 镜头节奏：`data/layout.json`
+- 改廉政一句候选池、节日文案：`scripts/generate.py` 顶部 `INTEGRITY_LINES` / `FESTIVAL_INTEGRITY` / `FESTIVAL_LINE2`
+- 改配乐：`scripts/make_audio.py` 的 `melody` 与合成参数
+
+## 注意
+
+- **文字绝不由 AI 生成**，一律本地叠加，保证每天版式稳定、不出错字。
+- 农历 / 节气 / 生肖由 `cnlunar` 计算，不靠模型心算。
+- 左下角「AI辅助生成画面」为合规标注，建议保留。
+- 单位落款仅在获得授权后添加，不主动以官方机构名义落款。
