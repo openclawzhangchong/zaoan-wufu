@@ -36,7 +36,10 @@ if [ -d "$SK/data" ]; then
   cp -f "$SK"/data/*.json "$WORK"/data/
   cp -f "$SK"/scripts/*.py "$WORK"/scripts/
   cp -f "$SK"/scripts/*.sh "$WORK"/scripts/ 2>/dev/null || true
-  [ -d "$SK/assets" ] && mkdir -p "$WORK/assets" && cp -n "$SK"/assets/* "$WORK"/assets/ 2>/dev/null || true
+  if [ -d "$SK/assets" ]; then
+    mkdir -p "$WORK/assets"
+    cp -r "$SK"/assets/. "$WORK"/assets/
+  fi
 fi
 printf '__pycache__/\n*.pyc\n.venv/\n' > "$WORK/.gitignore"
 
