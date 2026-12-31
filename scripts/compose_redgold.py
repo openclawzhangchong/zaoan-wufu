@@ -93,7 +93,7 @@ def build_layers(cfg, typo):
     # 廉政一句（小字，不抢主视觉）
     if txt.get("integrity_line"):
         s = txt["integrity_line"]
-        L["line"] = C.render_text(s, C.fit_size(s, 44, 880), RED, [(8, WHITE)])
+        L["line"] = C.render_text(s, C.fit_size(s, 34, 760), (255, 250, 240, 235), [(6, (150, 24, 24, 200))])
 
     # 左右下角标注
     L["mark"] = C.render_text(txt["mark"], 28, (255, 255, 255, 225),

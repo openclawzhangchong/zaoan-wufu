@@ -232,7 +232,8 @@ def season_of(month):
 
 
 def build_publish(facts, txt, greeting, mode):
-    """生成可直接复制的发布文案：标题 + 正文（含话题），面向 50–60 岁男性转发风格"""
+    """生成可直接复制的「衡水体」爆款发布文案：好运日定调＋短祝福排比＋海量话题，
+    廉洁只保留 2 个话题放最后，不抢转发主线"""
     y, m, dd = (int(x) for x in facts["date"].split("-"))
     seed = dt.date.fromisoformat(facts["date"]).toordinal()
     festival = facts["festivals"][0] if facts["festivals"] else ""
@@ -246,51 +247,32 @@ def build_publish(facts, txt, greeting, mode):
     def pick(pool, off=0):
         return pool[(seed + off) % len(pool)].format(**ctx)
 
-    title = pick(COPY["titles"][scene])
-    if scene in COPY.get("scene_openers", {}):
-        opener = pick(COPY["scene_openers"][scene], 1)
-    else:
-        opener = pick(COPY["openers"], 1)
+    day_line = pick(COPY["day_lines"][scene])
+    bless = pick(COPY["bless"], 2)
+    title = f"{day_line}{bless.split('！')[0]}！"
 
-    # 正文：2 段祝福（廉政模式必含「正气」段），全文 4 行左右，短而有力
-    if mode == "integrity":
-        groups = ["upright", ["family", "health"][seed % 2]]
-    else:
-        groups = [["health", "friends"][seed % 2], ["family", "blessing"][seed % 2]]
-    paras = [opener]
-    for i, g in enumerate(groups):
-        paras.append(pick(COPY["bodies"][g], i * 3 + 2))
-    if seed % 3 == 0:
-        paras.insert(2, pick(COPY["seasonal"][season_of(m)], 5))
-    paras.append(pick(COPY["ctas"], 3))
-    copy_text = "\n\n".join(paras)
-
-    # 话题：问候 + 场景 + 廉政/通用基础 + 热门
-    scene_tag = COPY["tags"]["greeting"].get(greeting, "#" + greeting)
-    tags = [scene_tag]
-    if facts["is_year_end"]:
-        tags.append(f"#{y}最后一天")
-        tags.append("#迎接" + str(facts["target_year"]))
-    elif facts["is_new_year"]:
-        tags.append(f"#{y}新年")
-        tags.append("#迎接" + str(facts["target_year"]))
-    if festival:
-        tags.append("#" + festival)
-    if facts["term"]:
-        tags.append("#" + facts["term"])
-    base = COPY["tags"]["base"] if mode == "integrity" else ["#正能量", "#每日祝福", "#平安顺遂"]
-    tags += base[:3]
-    hot = COPY["tags"]["hot"]
-    tags.append(hot[seed % len(hot)])
-    tags.append(hot[(seed + 3) % len(hot)])
+    # 话题：问候 + 场景 + 流量热词（按日轮换 10 个）+ 廉洁 2 个放末尾
+    tags = [COPY["tags"]["greeting"].get(greeting, "#" + greeting)]
+    for key in (festival, facts["term"], "元旦" if facts["is_year_end"] else None):
+        if key and key in COPY["tags"]["scene"]:
+            tags += COPY["tags"]["scene"][key]
+    if "祝福" not in tags:
+        tags += ["#祝福", "#问候"]
+    viral = COPY["tags"]["viral"]
+    n = min(9, len(viral))
+    for i in range(n):
+        tags.append(viral[(seed * 3 + i * 7) % len(viral)])
+    tags += COPY["tags"]["integrity"] if mode == "integrity" else COPY["tags"]["general"]
     seen, uniq = set(), []
     for t in tags:
         if t not in seen:
             seen.add(t)
             uniq.append(t)
-    tag_text = " ".join(uniq[:8])
-    return {"title": title, "copy": copy_text, "tags": tag_text,
-            "full": f"{copy_text}\n\n{tag_text}", "scene": scene}
+    tag_text = " ".join(uniq[:18])
+
+    body = f"{day_line}{bless}"
+    full = f"{body}\n\n{tag_text}\n\n{COPY.get('signoff', '')}".strip()
+    return {"title": title, "copy": body, "tags": tag_text, "full": full, "scene": scene}
 
 
 def build_config(args):
@@ -319,6 +301,12 @@ def build_config(args):
                   "file": "shot_5.png", "transition": "定格微笑",
                   **{k: LAYOUT["shots"][4][k] for k in ("start", "end", "zoom", "cy", "cx")}})
 
+    pub = build_publish(facts, txt, greeting, mode)
+    day_line = pub["copy"].split("！")[0]
+    rest = day_line[3:] if day_line.startswith("今天是") else day_line
+    mid = (len(rest) + 1) // 2
+    rg_lines = ["今天是", rest[:mid], rest[mid:]] if rest else ["今天是", "好运", "日"]
+
     tts_text = build_tts_text(txt, facts, not args.no_tts)
     cfg = {
         "date": d.isoformat(), "mode": mode, "greeting": greeting,
@@ -329,9 +317,9 @@ def build_config(args):
                   "voice": args.voice, "rate": args.rate,
                   "tts_start": args.tts_start, "bgm_duck": LAYOUT["bgm_duck"],
                   "bgm_path": args.bgm or ""},
-        "redgold": {"lines": REDGOLD_LINES[d.toordinal() % len(REDGOLD_LINES)],
+        "redgold": {"lines": rg_lines,
                     "image_prompt": REDGOLD_BG[d.toordinal() % len(REDGOLD_BG)]},
-        "publish": build_publish(facts, txt, greeting, mode),
+        "publish": pub,
         "output": {"filename": f"{greeting}_{d.isoformat()}_{txt['top2'].replace(' ', '')}.mp4"},
     }
     return cfg
